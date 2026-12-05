@@ -3,12 +3,12 @@
 > Kerjakan secara berurutan per fase. Wajib jalankan `npm run build` sebelum menandai setiap fase sebagai selesai.
 
 ## Fase 1: Pembersihan Repositori & Inisialisasi Proyek Statis
-- [ ] Inisialisasi proyek Next.js (App Router, TypeScript, Tailwind CSS, folder `src/`) di root `semestainovasi/`.
-- [ ] Konfigurasi `next.config.ts` dengan `output: 'export'` dan `images: { unoptimized: true }`.
-- [ ] Instal `lucide-react`, `gsap`, dan inisialisasi `shadcn/ui` beserta komponen dasar (`button`, `card`, `badge`, `dialog`, `tabs`, `separator`, `sheet`).
-- [ ] Tempatkan komponen template dari `template-ref/overstory-studio-landing/components/overstory-studio-landing/overstory-studio-landing.tsx` ke `src/components/ui/overstory-studio-landing.tsx` (merujuk pada `README.md`, `demo.tsx`, dan `demo-autumn.tsx` di `template-ref/overstory-studio-landing/`), pastikan direktif `"use client"` dan import `gsap` + `gsap/ScrollTrigger` siap dikompilasi.
-- [ ] Terapkan palet warna (Deep Teal `#0F766E` & latar terang bersih) serta font `Plus Jakarta Sans` + `Inter` di `src/app/globals.css` dan `src/app/layout.tsx` sesuai `docs/design.md`.
-- [ ] Verifikasi `npm run build` berjalan sukses tanpa error.
+- [x] Inisialisasi proyek Next.js (App Router, TypeScript, Tailwind CSS, folder `src/`) di root `semestainovasi/`.
+- [x] Konfigurasi `next.config.ts` dengan `output: 'export'` dan `images: { unoptimized: true }`.
+- [x] Instal `lucide-react`, `gsap`, dan inisialisasi `shadcn/ui` beserta komponen dasar (`button`, `card`, `badge`, `dialog`, `tabs`, `separator`, `sheet`).
+- [x] Tempatkan komponen template dari `template-ref/overstory-studio-landing/components/overstory-studio-landing/overstory-studio-landing.tsx` ke `src/components/ui/overstory-studio-landing.tsx` (merujuk pada `README.md`, `demo.tsx`, dan `demo-autumn.tsx` di `template-ref/overstory-studio-landing/`), pastikan direktif `"use client"` dan import `gsap` + `gsap/ScrollTrigger` siap dikompilasi.
+- [x] Terapkan palet warna (Deep Teal `#0F766E` & latar terang bersih) serta font `Plus Jakarta Sans` + `Inter` di `src/app/globals.css` dan `src/app/layout.tsx` sesuai `docs/design.md`.
+- [x] Verifikasi `npm run build` berjalan sukses tanpa error.
 
 ## Fase 2: Lapisan Data Statis & Komponen Layout Global
 - [ ] Buat `src/types/index.ts` berisi seluruh interface TypeScript sesuai `docs/architecture.md`.
