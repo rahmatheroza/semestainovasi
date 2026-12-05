@@ -5,28 +5,28 @@
 ## Fase 1: Pembersihan Repositori & Inisialisasi Proyek Statis
 - [ ] Inisialisasi proyek Next.js (App Router, TypeScript, Tailwind CSS, folder `src/`) di root `semestainovasi/`.
 - [ ] Konfigurasi `next.config.ts` dengan `output: 'export'` dan `images: { unoptimized: true }`.
-- [ ] Instal `lucide-react`, `framer-motion`, dan inisialisasi `shadcn/ui` beserta komponen dasar (`button`, `card`, `badge`, `dialog`, `tabs`, `separator`, `sheet`).
+- [ ] Instal `lucide-react`, `gsap`, dan inisialisasi `shadcn/ui` beserta komponen dasar (`button`, `card`, `badge`, `dialog`, `tabs`, `separator`, `sheet`).
+- [ ] Tempatkan komponen template dari `template-ref/overstory-studio-landing/components/overstory-studio-landing/overstory-studio-landing.tsx` ke `src/components/ui/overstory-studio-landing.tsx` (merujuk pada `README.md`, `demo.tsx`, dan `demo-autumn.tsx` di `template-ref/overstory-studio-landing/`), pastikan direktif `"use client"` dan import `gsap` + `gsap/ScrollTrigger` siap dikompilasi.
 - [ ] Terapkan palet warna (Deep Teal `#0F766E` & latar terang bersih) serta font `Plus Jakarta Sans` + `Inter` di `src/app/globals.css` dan `src/app/layout.tsx` sesuai `docs/design.md`.
 - [ ] Verifikasi `npm run build` berjalan sukses tanpa error.
 
 ## Fase 2: Lapisan Data Statis & Komponen Layout Global
 - [ ] Buat `src/types/index.ts` berisi seluruh interface TypeScript sesuai `docs/architecture.md`.
 - [ ] Buat seluruh file data statis di `src/data/` (`foundation.ts`, `stats.ts`, `programs.ts`, `team.ts`, `news.ts`, `partners.ts`) yang diisi lengkap dari `docs/content.md`.
-- [ ] Bangun `src/components/layout/Navbar.tsx` (sticky header responsif dengan menu mobile `Sheet` dan tombol CTA `Kolaborasi`).
+- [ ] Bangun `src/components/layout/Navbar.tsx` (sticky header responsif dengan menu mobile `Sheet` dan tombol CTA `Kolaborasi`) untuk rute internal (`/tentang-kami`, `/program`, `/berita`, `/kontak`).
 - [ ] Bangun `src/components/layout/Footer.tsx` dan `src/components/layout/PageHeader.tsx`.
-- [ ] Pasang `Navbar` dan `Footer` pada `src/app/layout.tsx` serta buat halaman `src/app/not-found.tsx`.
+- [ ] Koordinasikan pemasangan `Navbar` dan `Footer` agar tampil konsisten pada rute internal (tanpa duplikasi header/footer dengan `OverstoryStudioLanding` di `/`) serta buat halaman `src/app/not-found.tsx`.
 - [ ] Verifikasi `npm run build` berjalan sukses tanpa error.
 
-## Fase 3: Implementasi Halaman Beranda (`/`) dengan Referensi 21st.dev
-- [ ] Buat `src/components/sections/HeroSection.tsx` (split hero modern dengan badge lembaga, misi utama, dual CTA, dan kartu visual dampak).
-- [ ] Buat `src/components/sections/ImpactStats.tsx` (4 kolom angka dampak dengan animasi counter `framer-motion`).
-- [ ] Buat `src/components/sections/FeaturedPrograms.tsx` (menampilkan 3 program unggulan dari `programs.ts`).
-- [ ] Buat `src/components/sections/PartnersSection.tsx` dan `src/components/sections/CtaBanner.tsx`.
-- [ ] Rakit seluruh bagian tersebut ke dalam `src/app/page.tsx`.
+## Fase 3: Implementasi Halaman Beranda (`/`) Berbasis Template `overstory-studio-landing` & `gsap`
+- [ ] Buat komponen/wrapper beranda (mis. `src/components/sections/HomeLanding.tsx`) yang mengimpor `@/components/ui/overstory-studio-landing` dan memetakan konten resmi Bahasa Indonesia dari `src/data/` (`foundation.ts`, `stats.ts`, `programs.ts`, `partners.ts`, `news.ts`) ke props `OverstoryStudioLandingProps`.
+- [ ] Selaraskan visual & token warna `src/components/ui/overstory-studio-landing.tsx` (`.ovs-root` / `--ovs-*`, `season`, `seed`, `theme`) dengan identitas Deep Teal Yayasan Semesta Inovasi sesuai `docs/design.md`, tanpa menimpa variabel di `src/app/globals.css`.
+- [ ] Pastikan seluruh bagian storyboard beranda berjalan dengan `gsap` + `ScrollTrigger`: Hero (`Canopy`/`PhotoCanopy`, `WordMorph`, logo mitra), Manifesto & 4-kolom Impact Stats counter (`gsap`), Pilar Program (`services`), Track Horizontal Program Unggulan (`work`), Tahapan Dampak (`GrowingTree` pada `process`), Kutipan Cerita Dampak (`quotes`), FAQ + salin email, serta Finale CTA (`onBook` & `onSubscribe` patuh mode statis tanpa `/api/*`).
+- [ ] Rakit halaman beranda ke dalam `src/app/page.tsx` dan pastikan tautan navigasi (`Beranda`, `Tentang Kami`, `Program`, `Berita`, `Kontak`) terhubung ke rute Next.js maupun section internal yang tepat.
 - [ ] Verifikasi `npm run build` berjalan sukses tanpa error.
 
 ## Fase 4: Implementasi Halaman Internal (`/tentang-kami`, `/program`, `/berita`, `/kontak`)
-- [ ] Implementasi halaman `/tentang-kami` (`src/app/tentang-kami/page.tsx`): Sejarah, Visi-Misi, 4 Nilai Utama, Struktur Pengurus per divisi, dan Kartu Legalitas Yayasan.
+- [ ] Implementasi halaman `/tentang-kami` (`src/app/tentang-kami/page.tsx`): Sejarah, Visi-Misi, 4 Nilai Utama, Struktur Pengurus per divisi, dan Kartu Legalitas Yayasan dengan animasi masuk ringan berbasis `gsap`.
 - [ ] Implementasi halaman `/program` (`src/app/program/page.tsx`): Filter kategori client-side dan dialog/modal rincian setiap program.
 - [ ] Implementasi halaman `/berita` (`src/app/berita/page.tsx`) dengan filter kategori serta halaman detail dinamis statis `/berita/[slug]` (`src/app/berita/[slug]/page.tsx`) menggunakan `generateStaticParams()`.
 - [ ] Implementasi halaman `/kontak` (`src/app/kontak/page.tsx`): 3 jalur keterlibatan (Kemitraan, Relawan, Donasi dengan fitur *copy-to-clipboard* nomor rekening), info sekretariat, tombol WhatsApp/Email langsung, dan peta lokasi.
@@ -34,5 +34,5 @@
 
 ## Fase 5: Audit Kualitas, SEO Metadata, & Finalisasi
 - [ ] Tambahkan `metadata` (title, description, OpenGraph) yang unik pada setiap halaman di `src/app/`.
-- [ ] Periksa konsistensi kontras warna, fokus keyboard, atribut `aria-label`, serta responsivitas layar mobile (`375px`), tablet (`768px`), dan desktop (`1280px+`).
+- [ ] Periksa konsistensi kontras warna, fokus keyboard, atribut `aria-label`, dukungan `prefers-reduced-motion` (`data-still` pada `overstory-studio-landing`), serta responsivitas layar mobile (`375px`), tablet (`768px`), dan desktop (`1280px+`).
 - [ ] Perbarui `README.md` jika ada instruksi tambahan dan jalankan pemeriksaan akhir `npm run build` hingga bebas dari peringatan maupun error.

@@ -8,8 +8,9 @@
 ## 2. Tech Stack Wajib
 - **Framework:** Next.js (App Router) dengan TypeScript (`strict: true`)
 - **Styling:** Tailwind CSS + `shadcn/ui`
-- **Ikon & Animasi:** `lucide-react` dan `framer-motion`
+- **Ikon & Animasi:** `lucide-react` dan `gsap` (GSAP + `ScrollTrigger`, sesuai kebutuhan template `overstory-studio-landing`)
 - **Font:** `next/font/google` (`Plus Jakarta Sans` & `Inter`)
+- **Template Referensi Utama:** `overstory-studio-landing` (`template-ref/overstory-studio-landing/`), ditempatkan di `src/components/ui/overstory-studio-landing.tsx`
 - **Target Build:** Static Export (`output: 'export'` pada `next.config.ts`) untuk deployment ke Vercel atau static hosting.
 
 ## 3. Batasan Ketat Mode Statis (Tanpa Database)
@@ -19,13 +20,14 @@
 4. Interaksi pengguna pada halaman Kontak/Keterlibatan hanya menggunakan tautan eksternal langsung (`mailto:`, `https://wa.me/...`, tautan Google Forms), penyematan peta statis, atau fitur client-side seperti *copy-to-clipboard* nomor rekening/email.
 5. Konfigurasi `next.config.ts` wajib menyertakan `output: 'export'` dan `images: { unoptimized: true }` agar proses build menghasilkan berkas statis murni tanpa error.
 
-## 4. Aturan Integrasi Komponen 21st.dev
-1. **Normalisasi Token Warna:** Setiap komponen UI yang diadaptasi dari **21st.dev** wajib disesuaikan kelas warnanya agar menggunakan semantic color tokens `shadcn/ui` (`bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `bg-secondary`, `bg-muted`, `text-muted-foreground`, `border-border`).
-2. **Proteksi Tema Global:** Jangan menimpa variabel CSS tema utama di `src/app/globals.css` saat menambahkan komponen baru dari 21st.dev.
-3. **Manajemen Dependensi:** Jika komponen 21st.dev membutuhkan paket tambahan (seperti `framer-motion` atau primitif `@radix-ui/*`), instal paket tersebut secara eksplisit melalui `npm install`.
-4. **Client Boundary:** Komponen yang menggunakan hook interaktif (`useState`, `useEffect`) atau animasi `framer-motion` wajib diberi direktif `"use client"` di baris paling atas agar tidak memicu error saat proses *static build*.
+## 4. Aturan Integrasi Template `overstory-studio-landing` & Komponen 21st.dev
+1. **Penempatan File Template:** Salin/tempatkan komponen utama dari `template-ref/overstory-studio-landing/components/overstory-studio-landing/overstory-studio-landing.tsx` ke `src/components/ui/overstory-studio-landing.tsx` (sesuai konvensi `@/components/ui/overstory-studio-landing` pada `README.md` template, `demo.tsx`, dan `demo-autumn.tsx`). Jangan mengubah isi referensi di dalam `template-ref/`.
+2. **Normalisasi Token Warna & Scoped Styles:** Komponen UI `shadcn/ui` dan adaptasi 21st.dev wajib menggunakan semantic color tokens (`bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `bg-secondary`, `bg-muted`, `text-muted-foreground`, `border-border`). Untuk `src/components/ui/overstory-studio-landing.tsx`, pertahankan cakupan style `.ovs-*` (`OVS_CSS`) dan selaraskan variabel warna `--ovs-*` (seperti `--ovs-accent`, `--ovs-soft`, `--ovs-paper`, `--ovs-ink`, `--ovs-forest`) dengan identitas Deep Teal yayasan (`#0F766E`) melalui props/adaptasi tanpa merusak struktur animasinya.
+3. **Proteksi Tema Global:** Jangan menimpa variabel CSS tema utama di `src/app/globals.css` saat mengintegrasikan `overstory-studio-landing` atau komponen baru dari 21st.dev.
+4. **Manajemen Dependensi Animasi (`gsap`):** Sesuai `template-ref/overstory-studio-landing/README.md`, instal `gsap` secara eksplisit melalui `npm install gsap` (untuk `gsap` dan `gsap/ScrollTrigger`), serta primitif `@radix-ui/*` bila diperlukan komponen `shadcn/ui`. Jangan menggunakan `framer-motion` sebagai dependensi animasi utama.
+5. **Client Boundary & Mode Statis:** Komponen yang menggunakan hook interaktif (`useState`, `useEffect`, `useLayoutEffect`) atau animasi `gsap` + `ScrollTrigger` (termasuk `src/components/ui/overstory-studio-landing.tsx`) wajib memiliki direktif `"use client"` di baris paling atas serta registrasi plugin `ScrollTrigger` di sisi klien (`typeof window !== "undefined"`). Saat mengonfigurasi prop `onBook` atau `onSubscribe`, tetap patuhi batasan mode statis (tanpa panggilan `fetch("/api/...")`).
 
 ## 5. Alur Kerja Agen
-1. Sebelum menulis atau mengubah kode, selalu baca `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/content.md`, dan `docs/tasks.md`.
+1. Sebelum menulis atau mengubah kode, selalu baca `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/content.md`, `docs/tasks.md`, serta referensi `template-ref/overstory-studio-landing/` bila mengerjakan komponen landing page.
 2. Kerjakan maksimal **1 fase** dari `docs/tasks.md` dalam satu sesi pengerjaan.
 3. Setelah menyelesaikan setiap fase, jalankan `npm run build` untuk memastikan tidak ada error TypeScript, ESLint, maupun kegagalan static export, lalu centang (`[x]`) tugas yang telah selesai di `docs/tasks.md`.

@@ -14,6 +14,8 @@ semestainovasi/
 ├── next.config.ts
 ├── package.json
 ├── tsconfig.json
+├── template-ref/
+│   └── overstory-studio-landing/  # Referensi sumber template (README, overstory-studio-landing.tsx, demo.tsx, demo-autumn.tsx)
 ├── docs/
 │   ├── prd.md
 │   ├── architecture.md
@@ -24,9 +26,9 @@ semestainovasi/
 │   └── images/                  # Aset gambar statis lokal / ilustrasi SVG
 └── src/
     ├── app/
-    │   ├── layout.tsx           # Root layout (Font, Metadata, Navbar, Footer)
+    │   ├── layout.tsx           # Root layout (Font, Metadata, Navbar/Footer global halaman internal)
     │   ├── globals.css          # Konfigurasi Tailwind CSS & CSS variables tema
-    │   ├── page.tsx             # Halaman Beranda (/)
+    │   ├── page.tsx             # Halaman Beranda (/) menggunakan template OverstoryStudioLanding
     │   ├── not-found.tsx        # Halaman 404 kustom
     │   ├── tentang-kami/
     │   │   └── page.tsx         # Halaman Tentang Kami (/tentang-kami)
@@ -39,9 +41,11 @@ semestainovasi/
     │   └── kontak/
     │       └── page.tsx         # Halaman Kontak & Keterlibatan (/kontak)
     ├── components/
-    │   ├── ui/                  # Komponen dasar shadcn/ui (Button, Card, Badge, Dialog, Tabs)
+    │   ├── ui/
+    │   │   ├── overstory-studio-landing.tsx  # Komponen utama template dari template-ref/overstory-studio-landing/
+    │   │   └── ...                           # Komponen dasar shadcn/ui (Button, Card, Badge, Dialog, Tabs, Separator, Sheet)
     │   ├── layout/              # Navbar.tsx, Footer.tsx, PageHeader.tsx
-    │   └── sections/            # Komponen UI adaptasi 21st.dev (Hero, Stats, ProgramGrid, dll.)
+    │   └── sections/            # Wrapper beranda (pemeta data ke OverstoryStudioLanding) & section halaman internal berbasis GSAP
     ├── data/
     │   ├── foundation.ts        # Identitas yayasan, visi-misi, nilai, legalitas, kontak, rekening
     │   ├── stats.ts             # Data angka dampak (Impact Stats)
@@ -118,3 +122,19 @@ export function generateStaticParams() {
     slug: article.slug,
   }));
 }
+
+## 5. Arsitektur Integrasi Template `overstory-studio-landing` & `gsap`
+
+1. **Lokasi Sumber & Penempatan Komponen:**
+   - Sumber referensi: `template-ref/overstory-studio-landing/components/overstory-studio-landing/` (`README.md`, `overstory-studio-landing.tsx`, `demo.tsx`, `demo-autumn.tsx`).
+   - Penempatan komponen aktif: `src/components/ui/overstory-studio-landing.tsx`, diimpor melalui alias `@/components/ui/overstory-studio-landing` sebagaimana disyaratkan pada `README.md` template.
+2. **Dependensi Animasi Utama (`gsap`):**
+   - Komponen `src/components/ui/overstory-studio-landing.tsx` menggunakan `gsap` dan `gsap/ScrollTrigger` (`gsap.registerPlugin(ScrollTrigger)` di sisi klien) serta direktif `"use client"`.
+   - Tidak menggunakan `framer-motion`; seluruh animasi *scroll-scrubbed*, *WordMorph*, counter angka, *horizontal work track*, pertumbuhan SVG `GrowingTree`, dan *reduced-motion* (`gsap.matchMedia()`) ditangani oleh GSAP + CSS scoped `.ovs-*`.
+3. **Kontrak Data & Mode Statis:**
+   - Halaman `/` (`src/app/page.tsx`) memetakan data statis dari `src/data/` (`foundation.ts`, `stats.ts`, `programs.ts`, `partners.ts`, `news.ts`) ke props `OverstoryStudioLandingProps` (`brand`, `links`, `status`, `hero`, `logos`, `manifesto`, `stats`, `services`, `work`, `process`, `quotes`, `pricing`, `faq`, `cta`, `footer`, `email`, `season`, `photo`, `seed`, `theme`, `themeToggle`, `onBook`, `onSubscribe`).
+   - Karena `overstory-studio-landing.tsx` memiliki `<header className="ovs-nav">` dan `<footer className="ovs-foot">` bawaan, tata letak global (`Navbar.tsx` / `Footer.tsx`) dikoordinasikan agar tidak tampil ganda di halaman `/` (misalnya dirender melalui wrapper layout khusus rute internal atau penyesuaian prop `links`/`footer`).
+   - Untuk menjaga kepatuhan 100% Static Export:
+     - `photo` menggunakan data URI AVIF bawaan template (`OVS_PHOTO`), foto statis lokal di `public/images/`, atau `photo={null}` untuk memakai *generated canvas canopy* tanpa permintaan jaringan eksternal.
+     - `onBook` mengarahkan ke rute `/kontak`, `mailto:`, atau `#contact` statis.
+     - `onSubscribe` dilarang memanggil `fetch("/api/...")`; gunakan tautan/aksi klien statis atau sembunyikan bila tidak relevan.
