@@ -24,6 +24,7 @@
 // pinned or re-parented. Everything is drawn in this file (canopy, logos,
 // product mocks, the tree) and nothing loads at runtime. Requires `gsap`.
 import * as React from "react"
+import Link from "next/link"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
@@ -45,6 +46,15 @@ export type OvsService = { title: string; text: string; tags: string[]; time: st
 
 export type OvsMock = "dashboard" | "chat" | "doc" | "mobile"
 
+export type OvsCaseMockData = {
+  domain?: string
+  kpis?: [string, string][]
+  headline?: string
+  subtitle?: string
+  tags?: string[]
+  messages?: [string, string, string]
+}
+
 export type OvsCase = {
   client: string
   mark?: OvsMark
@@ -54,6 +64,7 @@ export type OvsCase = {
   metricLabel: string
   year: string
   mock?: OvsMock
+  mockData?: OvsCaseMockData
   /** Two colours for the card's backdrop. */
   tint?: [string, string]
   href?: string
@@ -79,12 +90,14 @@ export type OvsPlan = {
 
 export type OvsFaq = { q: string; a: string }
 
-export type OvsSeason = "summer" | "autumn" | "blossom"
+export type OvsSeason = "summer" | "autumn" | "blossom" | "teal"
 
 export interface OverstoryStudioLandingProps {
   brand?: string
+  wordmark?: string
   /** In-page links. "#work", "#services", "#process", "#pricing", "#faq" and "#contact" scroll within the page. */
   links?: OvsLink[]
+  navCta?: { label: string; href?: string }
   /** The small pill above the headline. `null` hides it. */
   status?: string | null
   hero?: {
@@ -94,20 +107,47 @@ export interface OverstoryStudioLandingProps {
     words?: string[]
     /** What follows the changing word. */
     tail?: string
+    subtitle?: string
+    primaryCta?: OvsLink
+    secondaryCta?: OvsLink
     trusted?: string
     cue?: string
+    above?: string
   }
   logos?: OvsLogo[]
   manifesto?: { kicker?: string; text?: string } | null
+  teamInitials?: [string, string, string]
   stats?: OvsStat[] | null
   services?: { kicker?: string; title?: string; text?: string; items?: OvsService[] } | null
-  work?: { kicker?: string; title?: string; items?: OvsCase[]; next?: string } | null
+  work?: { kicker?: string; title?: string; items?: OvsCase[]; next?: string; nextCta?: OvsLink } | null
   process?: { kicker?: string; title?: string; steps?: OvsStep[] } | null
   quotes?: OvsQuote[] | null
+  quotesTitle?: string
+  quotesSectionLabel?: string
+  quoteControlsLabels?: { prev?: string; next?: string }
   pricing?: { kicker?: string; title?: string; text?: string; plans?: OvsPlan[]; quarterlyNote?: string } | null
   faq?: { kicker?: string; title?: string; text?: string; items?: OvsFaq[] } | null
-  cta?: { title?: string; text?: string; button?: string } | null
-  footer?: { columns?: { title: string; links: OvsLink[] }[]; city?: string; timeZone?: string; note?: string } | null
+  cta?: { title?: string; text?: string; button?: string; buttonHref?: string } | null
+  footer?: {
+    columns?: { title: string; links: OvsLink[] }[]
+    city?: string
+    timeZone?: string
+    note?: string
+    copyright?: string
+    backToTop?: string
+    hideNewsletter?: boolean
+    summaryTitle?: string
+    summaryText?: string
+    summaryCta?: OvsLink
+  } | null
+  copyLabels?: { copied?: string; copiedFull?: string }
+  labels?: {
+    skip?: string
+    navAria?: string
+    menuAria?: string
+    themeDay?: string
+    themeDusk?: string
+  }
   email?: string
   currency?: string
   /** Which canopy grows over the page: green summer leaves, autumn amber, or spring blossom. */
@@ -241,6 +281,7 @@ const SEASONS = {
   summer: { shadow: [20, 38, 12], mid: [74, 114, 22], lit: [170, 202, 56], glow: [228, 240, 140], twig: [42, 38, 26], accent: "#3d6a12", soft: "#c4dc52", shape: 0.42 },
   autumn: { shadow: [46, 20, 10], mid: [146, 62, 18], lit: [224, 138, 36], glow: [252, 210, 116], twig: [46, 30, 22], accent: "#a5451a", soft: "#f1b24a", shape: 0.5 },
   blossom: { shadow: [92, 44, 64], mid: [192, 102, 138], lit: [242, 176, 200], glow: [255, 230, 238], twig: [56, 38, 42], accent: "#a33a64", soft: "#f3b1c9", shape: 0.66 },
+  teal: { shadow: [11, 44, 41], mid: [15, 118, 110], lit: [45, 212, 191], glow: [204, 251, 241], twig: [24, 50, 46], accent: "#0f766e", soft: "#5eead4", shape: 0.44 },
 }
 
 const SKIES = {
@@ -506,6 +547,10 @@ function gradePixel(px: number[], y: number, season: string, dark: boolean) {
     h = lerp(h, 0.94, 0.9 * leaf)
     sa *= 1 - 0.38 * leaf
     v = Math.min(1, v * (1 + 0.2 * leaf) + 0.06 * leaf)
+  } else if (season === "teal") {
+    h = lerp(h, 0.48, 0.72 * leaf)
+    sa = Math.min(1, sa * (1 + 0.14 * leaf))
+    v = Math.min(1, v * (1 - 0.04 * leaf))
   }
   h = ((h % 1) + 1) % 1
   // hsv to rgb
@@ -999,10 +1044,11 @@ function WordMorph({ words, still }: { words: string[]; still: boolean }) {
 
   React.useEffect(() => {
     if (still || words.length < 2) return
+    let tw: gsap.core.Tween | null = null
     const t = window.setInterval(() => {
       const w = word.current
       if (paused.current || !w || document.hidden) return
-      gsap.to(w.children, {
+      tw = gsap.to(w.children, {
         yPercent: -105,
         rotateX: 80,
         opacity: 0,
@@ -1013,7 +1059,10 @@ function WordMorph({ words, still }: { words: string[]; still: boolean }) {
         onComplete: () => setI((v) => (v + 1) % words.length),
       })
     }, 3200)
-    return () => window.clearInterval(t)
+    return () => {
+      window.clearInterval(t)
+      tw?.kill()
+    }
   }, [still, words.length])
 
   // resize with the font (it scales with the viewport)
@@ -1074,6 +1123,30 @@ function Arrow() {
   )
 }
 
+function SmartLink({
+  href,
+  children,
+  className,
+  onClick,
+  style,
+  ...rest
+}: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href?: string }) {
+  const target = href || "#"
+  const isInternal = target.startsWith("/")
+  if (isInternal) {
+    return (
+      <Link href={target} className={className} onClick={onClick} style={style} {...rest}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <a href={target} className={className} onClick={onClick} style={style} {...rest}>
+      {children}
+    </a>
+  )
+}
+
 /** A button that leans toward the pointer. */
 function Magnet({ children, className, onClick, href, label }: { children: React.ReactNode; className: string; onClick?: (e: React.MouseEvent) => void; href?: string; label?: string }) {
   const ref = React.useRef(null as HTMLAnchorElement | null)
@@ -1086,8 +1159,16 @@ function Magnet({ children, className, onClick, href, label }: { children: React
   const leave = () => {
     if (ref.current) gsap.to(ref.current, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1,0.45)" })
   }
+  const target = href || "#contact"
+  if (target.startsWith("/")) {
+    return (
+      <Link ref={ref} href={target} className={className} onClick={onClick} onPointerMove={move} onPointerLeave={leave} aria-label={label}>
+        {children}
+      </Link>
+    )
+  }
   return (
-    <a ref={ref} href={href || "#contact"} className={className} onClick={onClick} onPointerMove={move} onPointerLeave={leave} aria-label={label}>
+    <a ref={ref} href={target} className={className} onClick={onClick} onPointerMove={move} onPointerLeave={leave} aria-label={label}>
       {children}
     </a>
   )
@@ -1182,22 +1263,22 @@ function ServiceArt({ art }: { art?: OvsServiceArt }) {
 
 /* -------------------------------------------------------------- case mocks */
 
-function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
+function CaseMock({ mock, name, mockData }: { mock?: OvsMock; name: string; mockData?: OvsCaseMockData }) {
   if (mock === "mobile")
     return (
       <div className="ovs-mock ovs-mock-phone" data-mock>
         <div className="ovs-phone-notch" />
-        <p className="ovs-mk-sm">Shared balance</p>
-        <p className="ovs-mk-big">$8,240.12</p>
+        <p className="ovs-mk-sm">{mockData?.subtitle || "Shared balance"}</p>
+        <p className="ovs-mk-big">{mockData?.headline || "$8,240.12"}</p>
         <div className="ovs-phone-split">
           <span style={{ width: "58%" }} />
           <span style={{ width: "42%" }} />
         </div>
-        {["Groceries", "Rent", "Trip fund"].map((t, i) => (
-          <div className="ovs-mk-row" key={t}>
-            <i style={{ background: ["var(--ovs-accent)", "#7d9cc4", "#c9a865"][i] }} />
-            <span>{t}</span>
-            <b>{["$184", "$1,450", "$620"][i]}</b>
+        {(mockData?.kpis || [["Groceries", "$184"], ["Rent", "$1,450"], ["Trip fund", "$620"]]).map(([label, val], i) => (
+          <div className="ovs-mk-row" key={label}>
+            <i style={{ background: ["var(--ovs-accent)", "#7d9cc4", "#c9a865"][i % 3] }} />
+            <span>{label}</span>
+            <b>{val}</b>
           </div>
         ))}
       </div>
@@ -1208,7 +1289,7 @@ function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
         <i />
         <i />
         <i />
-        <span>{name.toLowerCase()}.app</span>
+        <span>{mockData?.domain || `${name.toLowerCase()}.app`}</span>
       </div>
       <div className="ovs-mk-body">
         <div className="ovs-mk-side">
@@ -1218,9 +1299,9 @@ function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
         </div>
         {mock === "chat" ? (
           <div className="ovs-mk-main">
-            <div className="ovs-bubble">Pricing pushback, 3 min in. Try anchoring on the team plan.</div>
-            <div className="ovs-bubble ovs-bubble-me">Nice. Mention the onboarding call?</div>
-            <div className="ovs-bubble">Yes. Close rate goes up 18% when you do.</div>
+            <div className="ovs-bubble">{mockData?.messages?.[0] || "Pricing pushback, 3 min in. Try anchoring on the team plan."}</div>
+            <div className="ovs-bubble ovs-bubble-me">{mockData?.messages?.[1] || "Nice. Mention the onboarding call?"}</div>
+            <div className="ovs-bubble">{mockData?.messages?.[2] || "Yes. Close rate goes up 18% when you do."}</div>
             <div className="ovs-mk-wave">
               {Array.from({ length: 28 }, (_, i) => (
                 <i key={i} style={{ height: 6 + Math.abs(Math.sin(i * 1.7)) * 22 + "px" }} />
@@ -1229,14 +1310,15 @@ function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
           </div>
         ) : mock === "doc" ? (
           <div className="ovs-mk-main">
-            <p className="ovs-mk-sm">Visit summary, auto-drafted</p>
-            <p className="ovs-mk-h">Follow-up, knee pain</p>
+            <p className="ovs-mk-sm">{mockData?.subtitle || "Visit summary, auto-drafted"}</p>
+            <p className="ovs-mk-h">{mockData?.headline || "Follow-up, knee pain"}</p>
             {[92, 78, 86, 60].map((w, i) => (
               <span className="ovs-mk-line" key={i} style={{ width: w + "%" }} />
             ))}
             <div className="ovs-mk-chips">
-              <span>ICD-10 M25.561</span>
-              <span>Plan reviewed</span>
+              {(mockData?.tags || ["ICD-10 M25.561", "Plan reviewed"]).map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
             </div>
             {[70, 84].map((w, i) => (
               <span className="ovs-mk-line" key={i} style={{ width: w + "%" }} />
@@ -1245,7 +1327,7 @@ function CaseMock({ mock, name }: { mock?: OvsMock; name: string }) {
         ) : (
           <div className="ovs-mk-main">
             <div className="ovs-mk-kpis">
-              {[["Active crews", "2,048"], ["On site", "1,612"], ["Alerts", "3"]].map((k) => (
+              {(mockData?.kpis || [["Active crews", "2,048"], ["On site", "1,612"], ["Alerts", "3"]]).map((k) => (
                 <div key={k[0]}>
                   <span>{k[0]}</span>
                   <b>{k[1]}</b>
@@ -1362,20 +1444,28 @@ function readScheme(theme: "auto" | "light" | "dark") {
 
 export default function OverstoryStudioLanding({
   brand = "Overstory",
+  wordmark,
   links = DEFAULT_LINKS,
+  navCta,
   status = null,
   hero,
   logos = DEFAULT_LOGOS as OvsLogo[],
   manifesto = DEFAULT_MANIFESTO,
+  teamInitials = ["MO", "DR", "PN"],
   stats = DEFAULT_STATS,
   services,
   work,
   process,
   quotes = DEFAULT_QUOTES as OvsQuote[],
+  quotesTitle = "In the shade, with founders",
+  quotesSectionLabel = "What founders say",
+  quoteControlsLabels,
   pricing,
   faq,
   cta = DEFAULT_CTA,
   footer = DEFAULT_FOOTER,
+  copyLabels,
+  labels,
   email = "hello@overstory.studio",
   currency = "$",
   season = "summer",
@@ -1402,6 +1492,7 @@ export default function OverstoryStudioLanding({
     kicker: work?.kicker || "Selected work",
     title: work?.title || "Products we helped grow.",
     next: work?.next || "Your product, next",
+    nextCta: work?.nextCta,
     items: work?.items || (DEFAULT_CASES as OvsCase[]),
   }
   const pr = process === null ? null : { kicker: process?.kicker || "How we work", title: process?.title || "From seed to canopy in eight weeks.", steps: process?.steps || DEFAULT_STEPS }
@@ -1418,7 +1509,17 @@ export default function OverstoryStudioLanding({
     city: footer?.city || DEFAULT_FOOTER.city,
     timeZone: footer?.timeZone || DEFAULT_FOOTER.timeZone,
     note: footer?.note || DEFAULT_FOOTER.note,
+    copyright: footer?.copyright,
+    backToTop: footer?.backToTop,
+    hideNewsletter: footer?.hideNewsletter,
+    summaryTitle: footer?.summaryTitle,
+    summaryText: footer?.summaryText,
+    summaryCta: footer?.summaryCta,
   }
+  const wmText = wordmark || brand
+  const navBtn = navCta || { label: "Book a call", href: "#contact" }
+  const copyText = copyLabels?.copied || "Copied"
+  const copyFullText = copyLabels?.copiedFull || "Copied to clipboard"
   const pal = SEASONS[season] || SEASONS.summer
 
   const [scheme, setScheme] = React.useState("light" as "light" | "dark")
@@ -1861,7 +1962,7 @@ export default function OverstoryStudioLanding({
     <div ref={root} className={"ovs-root " + className} data-scheme={scheme} data-season={season} data-photo={usePhoto ? "" : undefined} data-menu={menu ? "" : undefined} style={style}>
       <style>{OVS_CSS}</style>
       <a className="ovs-skip" href={"#" + uid + "main"}>
-        Skip to content
+        {labels?.skip || "Skip to content"}
       </a>
 
       {/* ---------------------------------------------------------- nav */}
@@ -1871,16 +1972,16 @@ export default function OverstoryStudioLanding({
             <BrandMark />
             <span>{brand}</span>
           </a>
-          <nav className="ovs-links" aria-label="Main">
+          <nav className="ovs-links" aria-label={labels?.navAria || "Main"}>
             {links.map((l) => (
-              <a key={l.label} href={l.href || "#"} onClick={go(l.href)} data-on={l.href && active === l.href.slice(1) ? "" : undefined}>
+              <SmartLink key={l.label} href={l.href || "#"} onClick={go(l.href)} data-on={l.href && (l.href === "/" ? active === "top" : active === l.href.slice(1)) ? "" : undefined}>
                 {l.label}
-              </a>
+              </SmartLink>
             ))}
           </nav>
           <div className="ovs-nav-end">
             {themeToggle ? (
-              <button type="button" className="ovs-icon-btn" onClick={() => setOverride(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? "Switch to daylight" : "Switch to dusk"}>
+              <button type="button" className="ovs-icon-btn" onClick={() => setOverride(scheme === "dark" ? "light" : "dark")} aria-label={scheme === "dark" ? (labels?.themeDay || "Switch to daylight") : (labels?.themeDusk || "Switch to dusk")}>
                 <svg className="ovs-svg" viewBox="0 0 24 24" aria-hidden="true">
                   {scheme === "dark" ? (
                     <g fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -1893,27 +1994,27 @@ export default function OverstoryStudioLanding({
                 </svg>
               </button>
             ) : null}
-            <Magnet className="ovs-btn ovs-btn-dark ovs-nav-cta" href="#contact" onClick={book("nav")}>
-              <span>Book a call</span>
+            <Magnet className="ovs-btn ovs-btn-dark ovs-nav-cta" href={navBtn.href || "#contact"} onClick={navBtn.href?.startsWith("/") ? undefined : book("nav")}>
+              <span>{navBtn.label}</span>
               <Arrow />
             </Magnet>
-            <button ref={menuBtn} type="button" className="ovs-icon-btn ovs-burger" aria-expanded={menu} aria-controls={uid + "menu"} aria-label="Menu" onClick={() => setMenu((m) => !m)}>
+            <button ref={menuBtn} type="button" className="ovs-icon-btn ovs-burger" aria-expanded={menu} aria-controls={uid + "menu"} aria-label={labels?.menuAria || "Menu"} onClick={() => setMenu((m) => !m)}>
               <span />
               <span />
             </button>
           </div>
         </div>
       </header>
-      <div id={uid + "menu"} ref={sheet} className="ovs-sheet" role="dialog" aria-modal="true" aria-label="Menu" data-open={menu ? "" : undefined} hidden={!menu}>
+      <div id={uid + "menu"} ref={sheet} className="ovs-sheet" role="dialog" aria-modal="true" aria-label={labels?.menuAria || "Menu"} data-open={menu ? "" : undefined} hidden={!menu}>
         {links.map((l, i) => (
-          <a key={l.label} href={l.href || "#"} onClick={go(l.href)} style={{ "--i": i } as React.CSSProperties}>
+          <SmartLink key={l.label} href={l.href || "#"} onClick={(e) => { setMenu(false); go(l.href)(e) }} style={{ "--i": i } as React.CSSProperties}>
             <span>0{i + 1}</span>
             {l.label}
-          </a>
+          </SmartLink>
         ))}
-        <a href="#contact" className="ovs-btn ovs-btn-dark" onClick={book("menu")} style={{ "--i": links.length } as React.CSSProperties}>
-          Book a call <Arrow />
-        </a>
+        <SmartLink href={navBtn.href || "#contact"} className="ovs-btn ovs-btn-dark" onClick={(e) => { setMenu(false); if (!navBtn.href?.startsWith("/")) book("menu")(e) }} style={{ "--i": links.length } as React.CSSProperties}>
+          {navBtn.label} <Arrow />
+        </SmartLink>
       </div>
 
       <main id={uid + "main"}>
@@ -1963,6 +2064,22 @@ export default function OverstoryStudioLanding({
                   </span>
                 </span>
               </h1>
+              {H.subtitle ? <p className="ovs-hero-sub">{H.subtitle}</p> : null}
+              {H.primaryCta || H.secondaryCta ? (
+                <div className="ovs-hero-actions">
+                  {H.primaryCta ? (
+                    <Magnet className="ovs-btn ovs-btn-dark" href={H.primaryCta.href || "#work"} onClick={H.primaryCta.href?.startsWith("/") ? undefined : go(H.primaryCta.href)}>
+                      <span>{H.primaryCta.label}</span>
+                      <Arrow />
+                    </Magnet>
+                  ) : null}
+                  {H.secondaryCta ? (
+                    <SmartLink href={H.secondaryCta.href || "#about"} onClick={H.secondaryCta.href?.startsWith("/") ? undefined : go(H.secondaryCta.href)} className="ovs-btn ovs-btn-glass">
+                      <span>{H.secondaryCta.label}</span>
+                    </SmartLink>
+                  ) : null}
+                </div>
+              ) : null}
               {logos && logos.length ? (
                 <>
                   <p className="ovs-trusted">{H.trusted}</p>
@@ -1987,7 +2104,7 @@ export default function OverstoryStudioLanding({
               {H.cue}
             </a>
             <div className="ovs-veil" aria-hidden="true">
-              <p className="ovs-above">Above the canopy</p>
+              <p className="ovs-above">{H.above || "Above the canopy"}</p>
             </div>
           </div>
         </section>
@@ -2003,15 +2120,11 @@ export default function OverstoryStudioLanding({
                     <span key={i} className={"ovs-pic ovs-pic-" + p.pic} aria-hidden="true">
                       {p.pic === "team" ? (
                         <>
-                          <i>
-                            <b>MO</b>
-                          </i>
-                          <i>
-                            <b>DR</b>
-                          </i>
-                          <i>
-                            <b>PN</b>
-                          </i>
+                          {teamInitials.map((ini, idx) => (
+                            <i key={idx}>
+                              <b>{ini}</b>
+                            </i>
+                          ))}
                         </>
                       ) : p.pic === "chart" ? (
                         <svg className="ovs-svg" viewBox="0 0 80 40">
@@ -2124,10 +2237,10 @@ export default function OverstoryStudioLanding({
               <div className="ovs-track" data-track>
                 {wk.items.map((c, i) => (
                   <article key={c.client + i} className="ovs-card" data-card style={{ "--t1": (c.tint || ["#dfe8d6", "#9fbf7a"])[0], "--t2": (c.tint || ["#dfe8d6", "#9fbf7a"])[1] } as React.CSSProperties}>
-                    <a href={c.href || "#contact"} onClick={c.href ? undefined : go("#contact")} className="ovs-card-link" aria-label={c.client + ": " + c.title}>
+                    <SmartLink href={c.href || "#contact"} onClick={c.href && !c.href.startsWith("#") ? undefined : go(c.href || "#contact")} className="ovs-card-link" aria-label={c.client + ": " + c.title}>
                       <div className="ovs-card-art">
                         <span className="ovs-card-sun" />
-                        <CaseMock mock={c.mock} name={c.client} />
+                        <CaseMock mock={c.mock} name={c.client} mockData={c.mockData} />
                       </div>
                       <div className="ovs-card-meta">
                         <p className="ovs-card-client">
@@ -2143,17 +2256,17 @@ export default function OverstoryStudioLanding({
                           <span>{c.metricLabel}</span>
                         </p>
                       </div>
-                    </a>
+                    </SmartLink>
                   </article>
                 ))}
                 <article className="ovs-card ovs-card-next" data-card>
-                  <a href="#contact" onClick={book("work")} className="ovs-card-link">
+                  <SmartLink href={wk.nextCta?.href || "#contact"} onClick={wk.nextCta?.href?.startsWith("/") ? undefined : book("work")} className="ovs-card-link">
                     <BrandMark />
                     <span className="ovs-card-next-t">{wk.next}</span>
                     <span className="ovs-btn ovs-btn-dark">
-                      Start a project <Arrow />
+                      {wk.nextCta?.label || "Start a project"} <Arrow />
                     </span>
-                  </a>
+                  </SmartLink>
                 </article>
               </div>
             </div>
@@ -2194,7 +2307,7 @@ export default function OverstoryStudioLanding({
 
         {/* --------------------------------------------------------- quotes */}
         {curQuote ? (
-          <section className="ovs-shade" data-sec="quotes" aria-label="What founders say" onPointerEnter={() => setQuotePaused(true)} onPointerLeave={() => setQuotePaused(false)} onFocus={() => setQuotePaused(true)} onBlur={() => setQuotePaused(false)}>
+          <section className="ovs-shade" data-sec="quotes" aria-label={quotesSectionLabel} onPointerEnter={() => setQuotePaused(true)} onPointerLeave={() => setQuotePaused(false)} onFocus={() => setQuotePaused(true)} onBlur={() => setQuotePaused(false)}>
             {usePhoto ? <div className="ovs-shade-photo" aria-hidden="true" style={{ backgroundImage: "url(" + photo + ")" }} /> : null}
             <div className="ovs-dapple" aria-hidden="true">
               <i />
@@ -2205,7 +2318,7 @@ export default function OverstoryStudioLanding({
             <div className="ovs-wrap ovs-quote-wrap">
               <p className="ovs-kicker ovs-kicker-light" data-rv>
                 <span className="ovs-kicker-n">( ✦ )</span>
-                <span>In the shade, with founders</span>
+                <span>{quotesTitle}</span>
               </p>
               <figure className="ovs-quote" data-quote aria-live="polite">
                 <blockquote>
@@ -2232,7 +2345,7 @@ export default function OverstoryStudioLanding({
               </figure>
               {qs.length > 1 ? (
                 <div className="ovs-quote-nav">
-                  <button type="button" className="ovs-round" aria-label="Previous quote" onClick={() => setQuote((v) => (v - 1 + qs.length) % qs.length)}>
+                  <button type="button" className="ovs-round" aria-label={quoteControlsLabels?.prev || "Previous quote"} onClick={() => setQuote((v) => (v - 1 + qs.length) % qs.length)}>
                     <svg className="ovs-svg" viewBox="0 0 16 16" aria-hidden="true">
                       <path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -2244,7 +2357,7 @@ export default function OverstoryStudioLanding({
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="ovs-round" aria-label="Next quote" onClick={() => setQuote((v) => (v + 1) % qs.length)}>
+                  <button type="button" className="ovs-round" aria-label={quoteControlsLabels?.next || "Next quote"} onClick={() => setQuote((v) => (v + 1) % qs.length)}>
                     <Arrow />
                   </button>
                 </div>
@@ -2340,7 +2453,7 @@ export default function OverstoryStudioLanding({
                 <div className="ovs-faq-card" data-rv>
                   <p>{fq.text}</p>
                   <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
-                    <span aria-live="polite">{copied ? "Copied to clipboard" : email}</span>
+                    <span aria-live="polite">{copied ? copyFullText : email}</span>
                   </button>
                 </div>
               </div>
@@ -2380,12 +2493,12 @@ export default function OverstoryStudioLanding({
                   </h2>
                   <p>{cta.text || DEFAULT_CTA.text}</p>
                   <div className="ovs-fin-actions">
-                    <Magnet className="ovs-btn ovs-btn-dark ovs-btn-xl" href={"mailto:" + email} onClick={onBook ? book("finale") : undefined}>
+                    <Magnet className="ovs-btn ovs-btn-dark ovs-btn-xl" href={cta.buttonHref || ("mailto:" + email)} onClick={cta.buttonHref?.startsWith("/") ? undefined : (onBook ? book("finale") : undefined)}>
                       <span>{cta.button || DEFAULT_CTA.button}</span>
                       <Arrow />
                     </Magnet>
                     <button type="button" className="ovs-btn ovs-btn-glass ovs-btn-xl" onClick={copyEmail}>
-                      <span aria-live="polite">{copied ? "Copied" : email}</span>
+                      <span aria-live="polite">{copied ? copyText : email}</span>
                       <svg className="ovs-svg ovs-arrow" viewBox="0 0 16 16" aria-hidden="true">
                         {copied ? <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /> : <path d="M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />}
                       </svg>
@@ -2403,30 +2516,43 @@ export default function OverstoryStudioLanding({
         <footer className="ovs-foot">
           <div className="ovs-wrap">
             <div className="ovs-foot-top">
-              <form className="ovs-news" onSubmit={subscribe} noValidate>
-                <label htmlFor={uid + "mail"}>Field notes, once a month. What we learn shipping for startups.</label>
-                <div className="ovs-news-row">
-                  <input
-                    id={uid + "mail"}
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@startup.com"
-                    value={mail}
-                    onChange={(e) => {
-                      setMail(e.target.value)
-                      if (mailState !== "sending") setMailState("idle")
-                    }}
-                    aria-invalid={mailState === "invalid" || mailState === "error"}
-                    aria-describedby={uid + "mailmsg"}
-                  />
-                  <button type="submit" className="ovs-btn ovs-btn-lime" disabled={mailState === "sending"}>
-                    {mailState === "sending" ? "Sending" : "Subscribe"}
-                  </button>
+              {ft.hideNewsletter ? (
+                <div className="ovs-foot-summary">
+                  <p className="ovs-foot-sum-t">{ft.summaryTitle || brand}</p>
+                  {ft.summaryText ? <p className="ovs-foot-sum-p">{ft.summaryText}</p> : null}
+                  {ft.summaryCta ? (
+                    <SmartLink href={ft.summaryCta.href || "/kontak"} className="ovs-btn ovs-btn-lime">
+                      <span>{ft.summaryCta.label}</span>
+                      <Arrow />
+                    </SmartLink>
+                  ) : null}
                 </div>
-                <p id={uid + "mailmsg"} className="ovs-news-msg" aria-live="polite" data-state={mailState}>
-                  {mailState === "invalid" ? "That email does not look right." : mailState === "error" ? "Something went wrong. Try again?" : mailState === "done" ? "You are in. First notes land next month." : ""}
-                </p>
-              </form>
+              ) : (
+                <form className="ovs-news" onSubmit={subscribe} noValidate>
+                  <label htmlFor={uid + "mail"}>Field notes, once a month. What we learn shipping for startups.</label>
+                  <div className="ovs-news-row">
+                    <input
+                      id={uid + "mail"}
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@startup.com"
+                      value={mail}
+                      onChange={(e) => {
+                        setMail(e.target.value)
+                        if (mailState !== "sending") setMailState("idle")
+                      }}
+                      aria-invalid={mailState === "invalid" || mailState === "error"}
+                      aria-describedby={uid + "mailmsg"}
+                    />
+                    <button type="submit" className="ovs-btn ovs-btn-lime" disabled={mailState === "sending"}>
+                      {mailState === "sending" ? "Sending" : "Subscribe"}
+                    </button>
+                  </div>
+                  <p id={uid + "mailmsg"} className="ovs-news-msg" aria-live="polite" data-state={mailState}>
+                    {mailState === "invalid" ? "That email does not look right." : mailState === "error" ? "Something went wrong. Try again?" : mailState === "done" ? "You are in. First notes land next month." : ""}
+                  </p>
+                </form>
+              )}
               <div className="ovs-foot-cols">
                 {ft.columns.map((col) => (
                   <div key={col.title}>
@@ -2434,9 +2560,14 @@ export default function OverstoryStudioLanding({
                     <ul>
                       {col.links.map((l) => (
                         <li key={l.label}>
-                          <a href={l.href || "#"} onClick={go(l.href)}>
+                          <SmartLink
+                            href={l.href || "#"}
+                            onClick={go(l.href)}
+                            target={l.href?.startsWith("http") ? "_blank" : undefined}
+                            rel={l.href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                          >
                             {l.label}
-                          </a>
+                          </SmartLink>
                         </li>
                       ))}
                     </ul>
@@ -2457,18 +2588,18 @@ export default function OverstoryStudioLanding({
               </div>
             </div>
           </div>
-          <div className="ovs-wordmark" data-wordmark aria-hidden="true">
-            {Array.from(brand).map((ch, i) => (
-              <span key={i}>{ch}</span>
+          <div className="ovs-wordmark" data-wordmark data-long={wmText.length > 10 ? "" : undefined} aria-hidden="true">
+            {Array.from(wmText).map((ch, i) => (
+              <span key={i}>{ch === " " ? "\u00A0" : ch}</span>
             ))}
           </div>
           <div className="ovs-wrap ovs-foot-bottom">
             <span>
-              © {new Date().getFullYear()} {brand} Studio
+              {ft.copyright || `© ${new Date().getFullYear()} ${brand} Studio`}
             </span>
             <span>{ft.note}</span>
             <button type="button" className="ovs-top" onClick={() => root.current?.scrollIntoView({ behavior: still ? "auto" : "smooth" })}>
-              Back to the canopy
+              {ft.backToTop || "Back to the canopy"}
               <svg className="ovs-svg ovs-arrow" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -2485,6 +2616,8 @@ const OVS_CSS = `
 .ovs-root[data-scheme="dark"]{--ovs-ink:#edf1e6;--ovs-ink2:#a5b09d;--ovs-paper:#0b110e;--ovs-card:#121a16;--ovs-mist:#131d2c;--ovs-line:rgba(237,241,230,.13);--ovs-bark:#8a7a5c;--ovs-leaf2:#5f8a3a;--ovs-forest:#060c08;--ovs-hero-ink:#f3f4ec}
 .ovs-root[data-season="autumn"]{--ovs-leaf2:#c9702a;--ovs-bark:#4a3020}
 .ovs-root[data-season="blossom"]{--ovs-leaf2:#d98aa9;--ovs-bark:#4a3036}
+.ovs-root[data-season="teal"]{--ovs-ink:#0f172a;--ovs-ink2:#475569;--ovs-paper:#ffffff;--ovs-mist:#ecfdfb;--ovs-line:rgba(15,23,42,.12);--ovs-bark:#274440;--ovs-leaf2:#14b8a6;--ovs-forest:#0b1f1c;--ovs-hero-ink:#0f172a}
+.ovs-root[data-season="teal"][data-scheme="dark"]{--ovs-ink:#edf5f3;--ovs-ink2:#99b5b0;--ovs-paper:#091412;--ovs-card:#0f211e;--ovs-mist:#102926;--ovs-line:rgba(237,245,243,.14);--ovs-bark:#6ea89e;--ovs-leaf2:#2dd4bf;--ovs-forest:#061210;--ovs-hero-ink:#f0fdfa}
 .ovs-root *,.ovs-root *::before,.ovs-root *::after{box-sizing:border-box}
 .ovs-root :where(h1,h2,h3,p,ul,ol,dl,dd,figure,blockquote){margin:0;padding:0}
 .ovs-root :where(ul,ol){list-style:none}
@@ -2589,10 +2722,10 @@ const OVS_CSS = `
 .ovs-morph-word{display:inline-block;white-space:nowrap;transform:scaleX(.8);transform-origin:0 50%}
 .ovs-ch{display:inline-block;transform-origin:50% 50% -.4em;backface-visibility:hidden}
 .ovs-trusted{margin-top:clamp(24px,3vw,40px);font-size:clamp(12.5px,.95vw,14px);font-weight:500;letter-spacing:-.005em;opacity:.9}
-.ovs-logos{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.ovs-logo-row{display:flex;flex-wrap:wrap;justify-content:center;column-gap:clamp(22px,2.8vw,40px);row-gap:14px}
+.ovs-logos{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:980px}
+.ovs-logo-row{display:flex;flex-wrap:wrap;justify-content:center;column-gap:clamp(18px,2.4vw,34px);row-gap:10px}
 .ovs-logo-row>span{display:flex}
-.ovs-logo{display:inline-flex;align-items:center;gap:8px;font-size:clamp(16px,1.5vw,22px);line-height:1;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);cursor:default}
+.ovs-logo{display:inline-flex;align-items:center;gap:7px;font-size:clamp(12.5px,1.05vw,15.5px);line-height:1.2;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);cursor:default}
 .ovs-logo .ovs-svg{height:1.15em;width:auto}
 .ovs-logo-heavy{font-weight:700;letter-spacing:-.04em}
 .ovs-logo-sans{font-weight:500;letter-spacing:-.03em}
@@ -2765,6 +2898,7 @@ const OVS_CSS = `
 .ovs-shade-photo{position:absolute;inset:-6%;background-size:cover;background-position:center;transform:rotate(180deg);filter:blur(2px) brightness(.34) saturate(.85);pointer-events:none}
 .ovs-root[data-season="autumn"] .ovs-shade-photo{filter:blur(2px) brightness(.34) saturate(1.1) sepia(.35) hue-rotate(-18deg)}
 .ovs-root[data-season="blossom"] .ovs-shade-photo{filter:blur(2px) brightness(.36) saturate(.6) hue-rotate(250deg)}
+.ovs-root[data-season="teal"] .ovs-shade-photo{filter:blur(2px) brightness(.32) saturate(1.1) hue-rotate(36deg)}
 .ovs-shade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ovs-forest),color-mix(in oklab,var(--ovs-forest) 40%,transparent) 30%,color-mix(in oklab,var(--ovs-forest) 55%,transparent) 70%,var(--ovs-forest));pointer-events:none}
 .ovs-dapple{position:absolute;inset:0;pointer-events:none;z-index:1}
 .ovs-dapple i{position:absolute;border-radius:50%;filter:blur(50px);background:radial-gradient(var(--ovs-soft),transparent 65%);opacity:.22;mix-blend-mode:screen;animation:ovs-dap 18s ease-in-out infinite alternate}
@@ -2862,6 +2996,13 @@ const OVS_CSS = `
 .ovs-clock{display:flex;align-items:center;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}
 .ovs-clock i{width:7px;height:7px;border-radius:50%;background:#4cbb3f;animation:ovs-pulse 2.2s infinite}
 .ovs-wordmark{display:flex;justify-content:center;font-size:clamp(80px,20.5vw,330px);line-height:.8;letter-spacing:-.07em;font-weight:600;margin-top:clamp(60px,8vw,110px);overflow:hidden;padding:0 12px .06em;user-select:none}
+.ovs-wordmark[data-long]{font-size:clamp(34px,9.2vw,148px);letter-spacing:-.05em}
+.ovs-hero-sub{margin-top:18px;max-width:40em;font-size:clamp(14.5px,1.15vw,17px);line-height:1.55;color:var(--ovs-ink2);font-weight:450}
+.ovs-root[data-scheme="dark"] .ovs-hero-sub{color:rgba(237,245,243,.8)}
+.ovs-hero-actions{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.ovs-foot-summary{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:440px}
+.ovs-foot-sum-t{font-size:clamp(22px,2vw,28px);letter-spacing:-.035em;line-height:1.2;font-weight:550;color:#ffffff}
+.ovs-foot-sum-p{font-size:14.5px;line-height:1.6;color:rgba(237,245,243,.74)}
 .ovs-wordmark span{display:inline-block;background:linear-gradient(180deg,var(--ovs-soft),color-mix(in oklab,var(--ovs-soft) 40%,var(--ovs-forest)) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .ovs-wordmark span:hover{transform:translateY(-6%)}
 .ovs-foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:26px;border-top:1px solid rgba(237,241,230,.12);font-size:13.5px;color:rgba(237,241,230,.6)}
