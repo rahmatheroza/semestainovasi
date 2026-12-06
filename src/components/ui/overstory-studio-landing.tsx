@@ -124,7 +124,7 @@ export interface OverstoryStudioLandingProps {
   quotes?: OvsQuote[] | null
   quotesTitle?: string
   quotesSectionLabel?: string
-  quoteControlsLabels?: { prev?: string; next?: string }
+  quoteControlsLabels?: { prev?: string; next?: string; item?: string }
   pricing?: { kicker?: string; title?: string; text?: string; plans?: OvsPlan[]; quarterlyNote?: string } | null
   faq?: { kicker?: string; title?: string; text?: string; items?: OvsFaq[] } | null
   cta?: { title?: string; text?: string; button?: string; buttonHref?: string } | null
@@ -2352,7 +2352,7 @@ export default function OverstoryStudioLanding({
                   </button>
                   <div className="ovs-dots">
                     {qs.map((qq, i) => (
-                      <button key={qq.name} type="button" aria-label={"Quote " + (i + 1) + " of " + qs.length} aria-current={i === quote ? "true" : undefined} onClick={() => setQuote(i)}>
+                      <button key={qq.name} type="button" aria-label={(quoteControlsLabels?.item || "Quote") + " " + (i + 1) + " / " + qs.length} aria-current={i === quote ? "true" : undefined} onClick={() => setQuote(i)}>
                         {i === quote ? <i key={quote} data-paused={quotePaused ? "" : undefined} onAnimationEnd={() => setQuote((v) => (v + 1) % qs.length)} /> : null}
                       </button>
                     ))}
@@ -2452,7 +2452,7 @@ export default function OverstoryStudioLanding({
                 </span>
                 <div className="ovs-faq-card" data-rv>
                   <p>{fq.text}</p>
-                  <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail}>
+                  <button type="button" className="ovs-btn ovs-btn-line" onClick={copyEmail} aria-label={`Salin alamat email ${email}`}>
                     <span aria-live="polite">{copied ? copyFullText : email}</span>
                   </button>
                 </div>
@@ -2497,7 +2497,7 @@ export default function OverstoryStudioLanding({
                       <span>{cta.button || DEFAULT_CTA.button}</span>
                       <Arrow />
                     </Magnet>
-                    <button type="button" className="ovs-btn ovs-btn-glass ovs-btn-xl" onClick={copyEmail}>
+                    <button type="button" className="ovs-btn ovs-btn-glass ovs-btn-xl" onClick={copyEmail} aria-label={`Salin alamat email ${email}`}>
                       <span aria-live="polite">{copied ? copyText : email}</span>
                       <svg className="ovs-svg ovs-arrow" viewBox="0 0 16 16" aria-hidden="true">
                         {copied ? <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /> : <path d="M5.5 5.5V3.5h7v7h-2M3.5 5.5h7v7h-7z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />}
@@ -2912,7 +2912,7 @@ const OVS_CSS = `
 .ovs-quote figcaption{display:flex;align-items:center;gap:16px;margin-top:clamp(34px,4vw,52px);font-size:15px}
 .ovs-quote figcaption>span:nth-child(2){display:flex;flex-direction:column}
 .ovs-quote figcaption b{font-weight:600}
-.ovs-quote figcaption>span:nth-child(2)>span{color:rgba(237,241,230,.65)}
+.ovs-quote figcaption>span:nth-child(2)>span{color:rgba(237,241,230,.82)}
 .ovs-avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ovs-soft),var(--ovs-accent));color:#10150d;font-weight:700;letter-spacing:-.02em}
 .ovs-quote-mark{margin-left:18px;padding-left:18px;border-left:1px solid rgba(237,241,230,.2);opacity:.75}
 .ovs-quote-mark .ovs-svg{height:24px;width:auto}
@@ -2921,7 +2921,8 @@ const OVS_CSS = `
 .ovs-round:hover{background:#edf1e6;color:#10150d}
 .ovs-round .ovs-svg{width:16px;height:16px}
 .ovs-dots{display:flex;gap:8px}
-.ovs-dots button{position:relative;width:46px;height:3px;border-radius:3px;background:rgba(237,241,230,.22);overflow:hidden}
+.ovs-dots button{position:relative;width:46px;height:3px;border-radius:3px;background:rgba(237,241,230,.22);overflow:visible}
+.ovs-dots button::before{content:"";position:absolute;inset:-14px 0}
 .ovs-dots button[aria-current]{background:rgba(237,241,230,.35)}
 .ovs-dots i{position:absolute;inset:0;background:var(--ovs-soft);transform-origin:0 50%;animation:ovs-prog 7s linear forwards}
 .ovs-dots i[data-paused]{animation-play-state:paused}
@@ -2989,7 +2990,7 @@ const OVS_CSS = `
 .ovs-news-msg[data-state="invalid"],.ovs-news-msg[data-state="error"]{color:#f3a98f}
 .ovs-news-msg[data-state="done"]{color:var(--ovs-soft)}
 .ovs-foot-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.ovs-foot-cols p{font-size:13px;color:rgba(237,241,230,.5);margin-bottom:16px}
+.ovs-foot-cols p{font-size:13px;color:rgba(237,241,230,.75);margin-bottom:16px}
 .ovs-foot-cols ul{display:flex;flex-direction:column;gap:9px}
 .ovs-foot-cols a{font-size:15px;position:relative;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1);padding-bottom:2px}
 .ovs-foot-cols a:hover{background-size:100% 1px}
@@ -2998,14 +2999,19 @@ const OVS_CSS = `
 .ovs-wordmark{display:flex;justify-content:center;font-size:clamp(80px,20.5vw,330px);line-height:.8;letter-spacing:-.07em;font-weight:600;margin-top:clamp(60px,8vw,110px);overflow:hidden;padding:0 12px .06em;user-select:none}
 .ovs-wordmark[data-long]{font-size:clamp(34px,9.2vw,148px);letter-spacing:-.05em}
 .ovs-hero-sub{margin-top:18px;max-width:40em;font-size:clamp(14.5px,1.15vw,17px);line-height:1.55;color:var(--ovs-ink2);font-weight:450}
-.ovs-root[data-scheme="dark"] .ovs-hero-sub{color:rgba(237,245,243,.8)}
+.ovs-root[data-season="teal"] .ovs-hero-sub{color:rgba(15,23,42,.88)}
+.ovs-root[data-season="teal"] .ovs-status{background:rgba(255,255,255,.65);border-color:rgba(255,255,255,.78)}
+.ovs-root[data-season="teal"] .ovs-btn-glass{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.78)}
+.ovs-root[data-scheme="dark"] .ovs-hero-sub{color:rgba(237,245,243,.84)}
+.ovs-root[data-season="teal"][data-scheme="dark"] .ovs-status{background:rgba(8,14,30,.55);border-color:rgba(255,255,255,.16)}
+.ovs-root[data-season="teal"][data-scheme="dark"] .ovs-btn-glass{background:rgba(10,16,30,.52);border-color:rgba(255,255,255,.22)}
 .ovs-hero-actions{margin-top:22px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .ovs-foot-summary{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:440px}
 .ovs-foot-sum-t{font-size:clamp(22px,2vw,28px);letter-spacing:-.035em;line-height:1.2;font-weight:550;color:#ffffff}
 .ovs-foot-sum-p{font-size:14.5px;line-height:1.6;color:rgba(237,245,243,.74)}
 .ovs-wordmark span{display:inline-block;background:linear-gradient(180deg,var(--ovs-soft),color-mix(in oklab,var(--ovs-soft) 40%,var(--ovs-forest)) 92%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .ovs-wordmark span:hover{transform:translateY(-6%)}
-.ovs-foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:26px;border-top:1px solid rgba(237,241,230,.12);font-size:13.5px;color:rgba(237,241,230,.6)}
+.ovs-foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:26px;border-top:1px solid rgba(237,241,230,.14);font-size:13.5px;color:rgba(237,241,230,.78)}
 .ovs-top{display:inline-flex;align-items:center;gap:8px;color:#edf1e6;font-size:13.5px}
 .ovs-top .ovs-svg{width:14px;height:14px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .ovs-top:hover .ovs-svg{transform:translateY(-4px)}
@@ -3013,7 +3019,7 @@ const OVS_CSS = `
 /* responsive */
 @media (max-width:1020px){.ovs-links{display:none}.ovs-burger{display:flex}.ovs-nav-in{justify-content:space-between}.ovs-plans{grid-template-columns:1fr;max-width:520px}.ovs-stats{grid-template-columns:repeat(2,1fr);row-gap:40px}.ovs-foot-top{grid-template-columns:1fr}.ovs-svc-time{display:none}.ovs-svc-h button{grid-template-columns:44px 1fr 40px}.ovs-svc-body{grid-template-columns:44px 1fr}}
 @media (max-width:820px){.ovs-proc-grid{grid-template-columns:1fr}.ovs-tree-col{display:none}.ovs-step{opacity:1;min-height:0}.ovs-faq-grid{grid-template-columns:1fr}.ovs-foot-cols{grid-template-columns:repeat(2,1fr);row-gap:36px}.ovs-card-meta{grid-template-columns:1fr}.ovs-card-metric{text-align:left;align-items:flex-start}.ovs-svc-prev{display:none}}
-@media (max-width:560px){.ovs-root[data-photo] .ovs-copy::before{left:-4%;right:-4%;top:-14%;bottom:-14%}.ovs-nav-cta{display:none}.ovs-logo-row{column-gap:20px}.ovs-h1{font-size:clamp(36px,10.4vw,56px)}.ovs-quote figcaption{flex-wrap:wrap}.ovs-mock-phone{width:190px}.ovs-mk-kpis b{font-size:14px}.ovs-acc-item p{padding-right:0}}
+@media (max-width:560px){.ovs-root[data-photo] .ovs-copy::before{left:-4%;right:-4%;top:-14%;bottom:-14%}.ovs-nav-in{gap:10px;padding:0 8px 0 14px}.ovs-nav-end{gap:4px}.ovs-brand{font-size:15px;gap:8px;min-width:0}.ovs-brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ovs-brandmark{width:22px;height:22px;flex:none}.ovs-nav-cta{display:none}.ovs-stage{padding:82px 0 58px;min-height:max(100svh,640px)}.ovs-status{margin-bottom:14px;font-size:12px}.ovs-hero-sub{margin-top:12px;font-size:14px}.ovs-hero-actions{margin-top:16px}.ovs-trusted{margin-top:18px}.ovs-cue{bottom:14px}.ovs-logo-row{column-gap:16px}.ovs-h1{font-size:clamp(32px,9.4vw,52px)}.ovs-quote figcaption{flex-wrap:wrap}.ovs-mock-phone{width:190px}.ovs-mk-kpis b{font-size:14px}.ovs-acc-item p{padding-right:0}}
 @media (prefers-reduced-motion:reduce){.ovs-sway,.ovs-sway-p,.ovs-status i,.ovs-clock i,.ovs-dapple i,.ovs-plan-ring,.ovs-cue-line::after,.ovs-sheet a{animation:none}.ovs-dots i{animation:none;transform:scaleX(1)}.ovs-fold,.ovs-svc-art,.ovs-svc-row::after,.ovs-svc-t,.ovs-seg-pill,.ovs-nav,.ovs-mock,.ovs-card-sun{transition:none}}
 `
 

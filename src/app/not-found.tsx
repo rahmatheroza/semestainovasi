@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
 
@@ -5,9 +6,18 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+export const metadata: Metadata = {
+  title: "Halaman Tidak Ditemukan",
+  description:
+    "Halaman yang Anda cari tidak tersedia di website resmi Yayasan Semesta Inovasi.",
+};
+
 export default function NotFound() {
   return (
-    <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-5 py-24 text-foreground sm:px-8">
+    <main
+      id="main-content"
+      className="relative flex flex-1 items-center justify-center overflow-hidden bg-background px-5 py-24 text-foreground sm:px-8"
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-1/2 h-80 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-secondary/50 blur-3xl"

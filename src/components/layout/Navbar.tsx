@@ -28,15 +28,22 @@ export function Navbar() {
   }
 
   return (
-    <header className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-3 sm:px-6">
-      <div className="pointer-events-auto mx-auto flex h-[60px] w-full max-w-[1240px] items-center justify-between gap-4 rounded-full border border-border/90 bg-background/80 pr-2.5 pl-4 shadow-[0_10px_40px_-18px_rgba(15,23,42,0.22)] backdrop-blur-md transition-colors sm:pl-5">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5 font-heading text-base font-semibold tracking-tight text-foreground transition-opacity hover:opacity-85 sm:text-lg"
-        >
-          <BrandMark className="size-6 shrink-0 text-primary sm:size-[26px]" />
-          <span>{foundationInfo.name}</span>
-        </Link>
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      >
+        Lewati ke konten utama
+      </a>
+      <header className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-3 sm:px-6">
+        <div className="pointer-events-auto mx-auto flex h-[60px] w-full max-w-[1240px] items-center justify-between gap-2 rounded-full border border-border/90 bg-background/85 pr-2.5 pl-3.5 shadow-[0_10px_40px_-18px_rgba(15,23,42,0.22)] backdrop-blur-md transition-colors sm:gap-4 sm:pl-5">
+          <Link
+            href="/"
+            className="flex min-w-0 items-center gap-2 font-heading text-sm font-semibold tracking-tight text-foreground transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:gap-2.5 sm:text-lg"
+          >
+            <BrandMark className="size-6 shrink-0 text-primary sm:size-[26px]" />
+            <span className="truncate">{foundationInfo.name}</span>
+          </Link>
 
         <nav
           aria-label="Navigasi Utama"
@@ -159,5 +166,6 @@ export function Navbar() {
         </div>
       </div>
     </header>
+    </>
   );
 }

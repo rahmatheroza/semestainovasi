@@ -84,7 +84,7 @@ export function ProgramCatalog() {
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(category)}
                   className={cn(
-                    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all",
+                    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isActive
                       ? "border-primary bg-primary text-primary-foreground shadow-sm"
                       : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:bg-muted/70 hover:text-foreground"
@@ -106,7 +106,10 @@ export function ProgramCatalog() {
             })}
           </div>
 
-          <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+          <p
+            aria-live="polite"
+            className="text-xs font-medium text-muted-foreground sm:text-sm"
+          >
             Menampilkan{" "}
             <span className="font-semibold text-foreground">
               {filteredPrograms.length}

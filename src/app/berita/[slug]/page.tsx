@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, Clock, User } from "lucide-react";
@@ -7,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { foundationInfo } from "@/data/foundation";
 import { newsArticles } from "@/data/news";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +18,37 @@ export function generateStaticParams() {
   return newsArticles.map((article) => ({
     slug: article.slug,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const article = newsArticles.find((item) => item.slug === slug);
+
+  if (!article) {
+    return {
+      title: "Artikel Tidak Ditemukan",
+      description: `Artikel berita tidak tersedia di ${foundationInfo.name}.`,
+    };
+  }
+
+  return {
+    title: article.title,
+    description: article.excerpt,
+    authors: [{ name: article.author }],
+    openGraph: {
+      type: "article",
+      locale: "id_ID",
+      siteName: foundationInfo.name,
+      url: `/berita/${article.slug}`,
+      title: article.title,
+      description: article.excerpt,
+      authors: [article.author],
+    },
+  };
 }
 
 export default async function BeritaDetailPage({
@@ -35,7 +68,7 @@ export default async function BeritaDetailPage({
     .slice(0, 2);
 
   return (
-    <main className="flex-1">
+    <main id="main-content" className="flex-1">
       <PageHeader
         badge={article.category}
         title={article.title}

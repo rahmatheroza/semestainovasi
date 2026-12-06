@@ -15,8 +15,14 @@ export function Footer() {
   }
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
   };
+
+  const focusClass =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5eead4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1f1c]";
 
   return (
     <footer className="relative overflow-hidden bg-[#0b1f1c] pt-16 text-[#eef5f3] sm:pt-20">
@@ -25,19 +31,19 @@ export function Footer() {
           <div className="space-y-5 lg:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 font-heading text-lg font-semibold tracking-tight text-white"
+              className={`inline-flex items-center gap-2.5 rounded-sm font-heading text-lg font-semibold tracking-tight text-white ${focusClass}`}
             >
               <BrandMark className="size-7 text-[#5eead4]" />
               <span>{foundationInfo.name}</span>
             </Link>
 
-            <p className="max-w-md text-sm leading-relaxed text-[#eef5f3]/75">
+            <p className="max-w-md text-sm leading-relaxed text-[#eef5f3]/85">
               {foundationInfo.heroDescription}
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs text-[#99f6e4]">
               <span
-                className="size-2 animate-pulse rounded-full bg-[#5eead4]"
+                className="size-2 animate-pulse rounded-full bg-[#5eead4] motion-reduce:animate-none"
                 aria-hidden="true"
               />
               <span>{foundationInfo.legality.status}</span>
@@ -50,7 +56,8 @@ export function Footer() {
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#eef5f3]/85 transition-colors hover:border-[#5eead4]/50 hover:text-[#99f6e4]"
+                  aria-label={`Kunjungi ${social.platform} ${foundationInfo.name} (${social.handle})`}
+                  className={`rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#eef5f3]/90 transition-colors hover:border-[#5eead4]/60 hover:text-[#99f6e4] ${focusClass}`}
                 >
                   {social.platform}: {social.handle}
                 </a>
@@ -60,7 +67,7 @@ export function Footer() {
 
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:col-span-7">
             <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/50">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/75">
                 Navigasi
               </p>
               <ul className="space-y-2.5 text-sm">
@@ -68,7 +75,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[#eef5f3]/85 transition-colors hover:text-[#99f6e4]"
+                      className={`rounded-sm text-[#eef5f3]/90 transition-colors hover:text-[#99f6e4] ${focusClass}`}
                     >
                       {link.label}
                     </Link>
@@ -78,14 +85,14 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/50">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/75">
                 Bidang &amp; Aksi
               </p>
               <ul className="space-y-2.5 text-sm">
                 <li>
                   <Link
                     href="/program"
-                    className="text-[#eef5f3]/85 transition-colors hover:text-[#99f6e4]"
+                    className={`rounded-sm text-[#eef5f3]/90 transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     Pendidikan &amp; Literasi
                   </Link>
@@ -93,7 +100,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/program"
-                    className="text-[#eef5f3]/85 transition-colors hover:text-[#99f6e4]"
+                    className={`rounded-sm text-[#eef5f3]/90 transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     Pemberdayaan Masyarakat
                   </Link>
@@ -101,7 +108,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/program"
-                    className="text-[#eef5f3]/85 transition-colors hover:text-[#99f6e4]"
+                    className={`rounded-sm text-[#eef5f3]/90 transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     Riset &amp; Inovasi Sosial
                   </Link>
@@ -109,7 +116,7 @@ export function Footer() {
                 <li>
                   <Link
                     href="/kontak"
-                    className="text-[#eef5f3]/85 transition-colors hover:text-[#99f6e4]"
+                    className={`rounded-sm text-[#eef5f3]/90 transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     Kemitraan &amp; Relawan
                   </Link>
@@ -118,10 +125,10 @@ export function Footer() {
             </div>
 
             <div>
-              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/50">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#eef5f3]/75">
                 Sekretariat
               </p>
-              <ul className="space-y-3 text-sm text-[#eef5f3]/80">
+              <ul className="space-y-3 text-sm text-[#eef5f3]/85">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-[#5eead4]" />
                   <span className="leading-relaxed">
@@ -132,7 +139,7 @@ export function Footer() {
                   <Mail className="size-4 shrink-0 text-[#5eead4]" />
                   <a
                     href={`mailto:${foundationInfo.contact.email}`}
-                    className="break-all transition-colors hover:text-[#99f6e4]"
+                    className={`break-all rounded-sm transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     {foundationInfo.contact.email}
                   </a>
@@ -143,7 +150,8 @@ export function Footer() {
                     href={foundationInfo.contact.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-[#99f6e4]"
+                    aria-label={`Hubungi WhatsApp ${foundationInfo.contact.whatsappDisplay}`}
+                    className={`rounded-sm transition-colors hover:text-[#99f6e4] ${focusClass}`}
                   >
                     {foundationInfo.contact.whatsappDisplay}
                   </a>
@@ -160,7 +168,7 @@ export function Footer() {
           SEMESTA INOVASI
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 py-6 text-xs text-[#eef5f3]/65 sm:text-sm">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 py-6 text-xs text-[#eef5f3]/80 sm:text-sm">
           <p>
             © {new Date().getFullYear()} {foundationInfo.name}. Seluruh hak
             cipta dilindungi.
@@ -169,7 +177,8 @@ export function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-[#eef5f3] transition-colors hover:text-[#99f6e4]"
+            aria-label="Gulir kembali ke atas halaman"
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-sm font-medium text-[#eef5f3] transition-colors hover:text-[#99f6e4] ${focusClass}`}
           >
             <span>Kembali ke atas</span>
             <ArrowUp className="size-4" />

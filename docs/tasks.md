@@ -33,6 +33,6 @@
 - [x] Verifikasi `npm run build` berjalan sukses menghasilkan seluruh halaman statis di folder `out/`.
 
 ## Fase 5: Audit Kualitas, SEO Metadata, & Finalisasi
-- [ ] Tambahkan `metadata` (title, description, OpenGraph) yang unik pada setiap halaman di `src/app/`.
-- [ ] Periksa konsistensi kontras warna, fokus keyboard, atribut `aria-label`, dukungan `prefers-reduced-motion` (`data-still` pada `overstory-studio-landing`), serta responsivitas layar mobile (`375px`), tablet (`768px`), dan desktop (`1280px+`).
-- [ ] Perbarui `README.md` jika ada instruksi tambahan dan jalankan pemeriksaan akhir `npm run build` hingga bebas dari peringatan maupun error.
+- [x] Tambahkan `metadata` (title, description, OpenGraph) yang unik pada setiap halaman di `src/app/`.
+- [x] Periksa konsistensi kontras warna, fokus keyboard, atribut `aria-label`, dukungan `prefers-reduced-motion` (`data-still` pada `overstory-studio-landing`), serta responsivitas layar mobile (`375px`), tablet (`768px`), dan desktop (`1280px+`).
+- [x] Perbarui `README.md` jika ada instruksi tambahan dan jalankan pemeriksaan akhir `npm run build` hingga bebas dari peringatan maupun error.

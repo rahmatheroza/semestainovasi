@@ -318,6 +318,7 @@ export function HomeLanding() {
       quoteControlsLabels={{
         prev: "Cerita sebelumnya",
         next: "Cerita berikutnya",
+        item: "Cerita dampak",
       }}
       pricing={null}
       faq={{

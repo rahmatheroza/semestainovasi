@@ -467,7 +467,8 @@ export function ContactChannels() {
                       href={social.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                      aria-label={`Kunjungi ${social.platform} ${foundationInfo.name}`}
+                      className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       {social.platform}
                     </a>
@@ -507,7 +508,7 @@ export function ContactChannels() {
               </a>
             </div>
 
-            <div className="relative aspect-[16/9] max-h-[420px] w-full bg-muted">
+            <div className="relative aspect-[16/9] min-h-[260px] max-h-[420px] w-full bg-muted">
               <iframe
                 title={`Peta Lokasi Sekretariat ${foundationInfo.name}`}
                 src={googleMapsEmbedUrl}
